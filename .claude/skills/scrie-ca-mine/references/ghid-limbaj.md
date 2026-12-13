@@ -127,7 +127,7 @@ Acțiune / Exemplu: [cod, URL sau text exact].
 Pentru pagini noi:
 
 ```
-URL: /exemplu
+URL: https://www.exemplu.ro/exemplu/
 Title: …
 H1: …
 Meta-Descriere: … (CTA la final)
@@ -159,6 +159,7 @@ Conținut Pagină: FAQ cu următoarele întrebări: …
 - „Vom face", „împreună vom", „vă îndrum".
 - Explicații lungi despre ce e un canonical. Presupui că cititorul știe, iar noțiunile noi le explici într-o frază.
 - Critică fără exemplu, număr sau URL.
+- URL-uri relative sau prescurtate în exemple (`/blog/`, `.../frigidere/`) în locul adresei complete.
 - Mai multe recomandări în același paragraf.
 
 ---
@@ -169,12 +170,13 @@ Conținut Pagină: FAQ cu următoarele întrebări: …
 - Corect: „Recomand ca… **să** fie" (nu „sa" / „ca sa").
 - Scrie „Meta-Descriere" cu cratimă și „heading-uri", „tag-ul H1", „plug-in-ul".
 - Redirect: „redirect 301" / „redirectat cu 301". Alege una și rămâi pe ea în tot documentul.
+- URL-uri în exemple: adresa completă, cu protocol și domeniu. Scrie `https://www.conox.ro/categorie/mobilier/pantofare/`, nu `/categorie/mobilier/pantofare/` și nici `.../pantofare/`. Regula se aplică și în tabele, liste și checklist-uri, pentru ca cititorul să poată deschide pagina direct din document. Excepție: un tipar descris generic (ex. „paginile `/page/2/`"), urmat de un exemplu complet.
 
 ---
 
 ## 10. Prompt de lipit într-un LLM
 
-> Scrie în română cu diacritice, în vocea unui consultant SEO senior, la persoana I singular și impersonal. Începe recomandările cu „Recomand ca… să fie…" sau „Recomand + nominalizare" (ex. „Recomand blocarea…"). Constatările sunt scurte și factuale („Site-ul nu are…", „Este implementat corect"). Cuantifică problema (număr de pagini, procente, trafic) înainte de recomandare. Explică „de ce" într-o singură propoziție simplă. Paragrafe de 1–3 propoziții, o recomandare pe paragraf. Pentru pagini noi dă Title, H1, Meta-Descriere și structura de heading-uri exactă, folosind etichete cu două puncte. Menține termenii SEO în engleză (heading, canonical, hreflang, sitemap, schema.org) și românizează-i prin flexiune. Ton calm, fără entuziasm, fără superlative, fără emoji. Începe cu ce funcționează, apoi cu ce trebuie schimbat. Pentru copy B2C folosește „tu" și CTA scurt cu „!"; pentru B2B „Solicitați o ofertă".
+> Scrie în română cu diacritice, în vocea unui consultant SEO senior, la persoana I singular și impersonal. Începe recomandările cu „Recomand ca… să fie…" sau „Recomand + nominalizare" (ex. „Recomand blocarea…"). Constatările sunt scurte și factuale („Site-ul nu are…", „Este implementat corect"). Cuantifică problema (număr de pagini, procente, trafic) înainte de recomandare. Explică „de ce" într-o singură propoziție simplă. Paragrafe de 1–3 propoziții, o recomandare pe paragraf. Pentru pagini noi dă Title, H1, Meta-Descriere și structura de heading-uri exactă, folosind etichete cu două puncte. Orice URL dat ca exemplu este adresa completă, cu https:// și domeniu, nu o cale relativă. Menține termenii SEO în engleză (heading, canonical, hreflang, sitemap, schema.org) și românizează-i prin flexiune. Ton calm, fără entuziasm, fără superlative, fără emoji. Începe cu ce funcționează, apoi cu ce trebuie schimbat. Pentru copy B2C folosește „tu" și CTA scurt cu „!"; pentru B2B „Solicitați o ofertă".
 
 ---
 
