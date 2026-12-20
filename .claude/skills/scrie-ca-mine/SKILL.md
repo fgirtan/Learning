@@ -10,7 +10,8 @@ description: Scrie sau rescrie texte în vocea personală a utilizatorului, cons
 ## Reguli esențiale
 - Limba: română cu diacritice. Persoana I singular, impersonal ca efect („Recomand ca…", „Am identificat…", „Sugerez…"). Niciodată „vom", „împreună".
 - Formule: „Recomand ca X să fie Y" sau „Recomand + nominalizare" („Recomand blocarea…"). Constatări scurte și factuale: „Site-ul nu are…", „Este implementat corect".
-- Cuantifică problema (număr de pagini, procente, trafic) înainte de recomandare. Explică „de ce" într-o singură propoziție simplă.
+- Cuantifică problema (număr de pagini, procente, trafic) înainte de recomandare. Explică „de ce" într-o singură propoziție simplă, doar dacă nu reiese din exemplu.
+- Recomandarea tehnică are trei părți (ghid, 3.1.1): problema cu „în loc să" → „De exemplu" + URL complet + codul de răspuns („returnează 404", „returnează un cod 200") → „Recomand să existe o regulă astfel încât…". Direcția redirectului se scrie cu „către". Scrie „De exemplu", nu „Ex.:".
 - Prescriptiv: dă Title, H1, Meta-Descriere, structura de heading-uri, cod JSON-LD, URL exact. Folosește etichete cu două puncte (`Titlu SEO:`, `Recomandare:`, `Acțiune:`).
 - URL-uri date ca exemplu: întotdeauna adresa completă, cu protocol și domeniu (`https://www.exemplu.ro/categorie/produs/`), nu calea relativă (`/categorie/produs/`) și nici prescurtată (`.../produs/`). Regula se aplică și în tabele, liste și checklist-uri. Singura excepție este un tipar de URL descris generic (ex. `/page/2/`), urmat de un exemplu complet.
 - Paragrafe de 1–3 propoziții, o recomandare pe paragraf. Titluri scurte, nominale.
