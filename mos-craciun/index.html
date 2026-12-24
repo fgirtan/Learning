@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pe urmele lui Moș Crăciun</title>
+  <meta name="claude:search" content="Tracker de Moș Crăciun în stilul NORAD, cu glob 3D rotativ, sanie cu reni și traseul nopții de Ajun. Arată orașul curent, următoarea oprire, cadourile livrate și numărătoarea inversă până ajunge acasă. Are mod de simulare accelerată și ecran complet pentru proiector.">
+  <meta name="description" content="Urmărește sania lui Moș Crăciun în noaptea de Ajun, pe un glob adevărat.">
+  <meta name="theme-color" content="#07102a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <canvas id="earth"></canvas>
+  <canvas id="globe"></canvas>
+
+  <!-- Sania, renii și Moș Crăciun -->
+  <div id="sleigh" aria-hidden="true">
+    <div class="flip">
+      <div class="bob">
+        <svg id="sleighSvg" viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff3b4e"/>
+              <stop offset="0.55" stop-color="#d0102a"/>
+              <stop offset="1" stop-color="#8e0716"/>
+            </linearGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff1a8"/>
+              <stop offset="0.5" stop-color="#f4c542"/>
+              <stop offset="1" stop-color="#c58b12"/>
+            </linearGradient>
+            <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff3348"/>
+              <stop offset="1" stop-color="#b80c22"/>
+            </linearGradient>
+            <linearGradient id="fur" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#a5672f"/>
+              <stop offset="1" stop-color="#7a4520"/>
+            </linearGradient>
+            <radialGradient id="noseGlow">
+              <stop offset="0" stop-color="#ff6b6b" stop-opacity="1"/>
+              <stop offset="0.35" stop-color="#ff2020" stop-opacity="0.75"/>
+              <stop offset="1" stop-color="#ff0000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="sackG" cx="0.4" cy="0.35">
+              <stop offset="0" stop-color="#b98150"/>
+              <stop offset="1" stop-color="#7c5129"/>
+            </radialGradient>
+          </defs>
+
+          <!-- frâiele (în spatele renilor) -->
+          <path d="M378 146 Q340 128 300 124 L60 116" stroke="url(#gold)" stroke-width="3" fill="none"/>
+          <path d="M468 116 Q420 118 340 126" stroke="#7a4520" stroke-width="2.5" fill="none"/>
+
+          <g id="deerLayer"></g>
+
+          <!-- sacul cu cadouri -->
+          <g>
+            <rect x="524" y="44" width="26" height="26" rx="3" fill="#2f9e5b"/>
+            <rect x="534" y="44" width="6" height="26" fill="#ffd34d"/>
+            <rect x="524" y="54" width="26" height="6" fill="#ffd34d"/>
+            <rect x="552" y="36" width="22" height="32" rx="3" fill="#2a6fdb"/>
+            <rect x="560" y="36" width="6" height="32" fill="#ff4d6d"/>
+            <path d="M563 36 q-10 -12 -2 -12 q6 2 2 12 q4 -10 10 -8 q4 6 -10 8z" fill="#ff4d6d"/>
+            <rect x="540" y="30" width="16" height="18" rx="2" fill="#a855f7"/>
+            <rect x="546" y="30" width="4" height="18" fill="#fff"/>
+            <path d="M508 132 Q498 92 518 72 Q544 56 572 68 Q594 84 588 132Z" fill="url(#sackG)"/>
+            <path d="M520 74 Q546 82 572 70" stroke="#5c3a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M522 100 q8 4 4 12 M556 96 q-6 8 2 14" stroke="#6e4522" stroke-width="2" fill="none" opacity=".6"/>
+          </g>
+
+          <!-- Moș Crăciun -->
+          <g id="santa">
+            <!-- corpul -->
+            <path d="M438 134 Q432 94 466 84 Q506 76 522 104 L528 134Z" fill="url(#coat)"/>
+            <path d="M440 132 Q434 104 452 88" stroke="#fffaf0" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <!-- brațul cu frâiele -->
+            <path d="M504 100 Q486 116 470 116" stroke="#c40f26" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <circle cx="474" cy="116" r="7.5" fill="#fffaf0"/>
+            <circle cx="466" cy="117" r="7.5" fill="#1d1d1d"/>
+            <!-- brațul care face cu mâna -->
+            <g transform="translate(458,98)">
+              <g class="wave">
+                <path d="M0 0 Q-22 -6 -28 -34" stroke="#d0102a" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <circle cx="-28" cy="-34" r="8.5" fill="#fffaf0"/>
+                <ellipse cx="-30" cy="-46" rx="8" ry="9.5" fill="#1d1d1d"/>
+                <ellipse cx="-37" cy="-44" rx="3.5" ry="5" fill="#1d1d1d" transform="rotate(-25 -37 -44)"/>
+              </g>
+            </g>
+            <!-- capul -->
+            <circle cx="480" cy="66" r="17" fill="#f6caa6"/>
+            <circle cx="494" cy="64" r="5" fill="#eab38f"/>
+            <!-- barba -->
+            <path d="M456 66 Q448 100 474 110 Q500 112 504 82 Q502 70 494 74 Q484 84 470 74Z" fill="#fffaf0"/>
+            <circle cx="462" cy="94" r="9" fill="#fffaf0"/><circle cx="476" cy="104" r="9" fill="#fffaf0"/>
+            <circle cx="492" cy="98" r="9" fill="#fffaf0"/><circle cx="458" cy="80" r="8" fill="#fffaf0"/>
+            <path d="M462 90 q6 6 4 12 M480 96 q4 6 0 12 M492 88 q4 6 2 10" stroke="#e5ddd0" stroke-width="2" fill="none"/>
+            <!-- mustața, nasul, ochiul -->
+            <path d="M452 78 Q460 70 470 76 Q478 70 486 78 Q474 86 468 80 Q460 86 452 78Z" fill="#ffffff"/>
+            <circle cx="463" cy="71" r="5" fill="#ee9f86"/>
+            <circle cx="472" cy="69" r="4" fill="#f59a9a" opacity=".55"/>
+            <path d="M465 61 Q469 56 474 61" stroke="#2a1a12" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M462 54 Q469 49 477 54" stroke="#fffaf0" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- căciula -->
+            <path d="M462 52 Q468 22 500 18 Q528 20 538 50 Q530 42 520 38 Q508 34 502 50Z" fill="url(#coat)"/>
+            <path d="M456 57 Q479 43 505 53 Q508 61 503 63 Q480 54 459 65 Q453 63 456 57Z" fill="#fffaf0"/>
+            <circle cx="540" cy="53" r="9" fill="#fffaf0"/>
+          </g>
+
+          <!-- sania -->
+          <g id="sled">
+            <path d="M380 204 L590 204 Q614 204 614 184" stroke="url(#gold)" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M382 204 Q350 204 348 182 Q347 164 364 166 Q374 169 371 180" stroke="url(#gold)" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M410 180 L404 204 M560 180 L566 204" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M368 130 Q362 178 404 182 L568 182 Q600 178 602 138 L608 84 Q610 64 593 66 Q578 68 578 88 L575 130 Z" fill="url(#sleighRed)" stroke="#6d0612" stroke-width="2"/>
+            <path d="M368 130 L575 130" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M578 88 Q578 68 593 66 Q610 64 608 84" stroke="url(#gold)" stroke-width="5" fill="none"/>
+            <path d="M398 158 q18 -18 36 0 t36 0 t36 0 t36 0" stroke="url(#gold)" stroke-width="3.5" fill="none"/>
+            <circle cx="398" cy="158" r="4" fill="#f4c542"/>
+            <circle cx="542" cy="158" r="4" fill="#f4c542"/>
+            <path d="M376 140 Q372 168 400 172" stroke="#ff8a95" stroke-width="3" fill="none" opacity=".5"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <header id="title">
+    <h1><span class="emo">🎅</span> <span class="grad">Centrul de urmărire a lui Moș Crăciun</span></h1>
+    <p id="subtitle">Ajunul Crăciunului</p>
+  </header>
+
+  <aside id="panel">
+    <div id="statusLabel" class="label">Moș Crăciun este acum în</div>
+    <div id="city" class="city">…</div>
+    <div id="country" class="country"></div>
+    <div id="status" class="status"></div>
+
+    <div class="card next">
+      <span class="small">Următoarea oprire</span>
+      <b id="next">…</b>
+      <span id="nextEta" class="small"></span>
+    </div>
+
+    <div class="card gifts">
+      <span class="small">🎁 Cadouri livrate</span>
+      <b id="gifts">0</b>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><span class="small">Distanță</span><b id="km">0 km</b></div>
+      <div class="card"><span class="small">Viteză</span><b id="speed">0 km/h</b></div>
+      <div class="card extra"><span class="small">Altitudine</span><b id="alt">0 m</b></div>
+      <div class="card extra"><span class="small">Direcție</span><b id="heading">—</b></div>
+      <div class="card extra"><span class="small">Latitudine</span><b id="lat">—</b></div>
+      <div class="card extra"><span class="small">Longitudine</span><b id="lon">—</b></div>
+    </div>
+
+    <div id="home" class="card home"></div>
+
+    <div class="small logTitle">Ultimele opriri</div>
+    <ol id="log"></ol>
+  </aside>
+
+  <div id="banner" hidden></div>
+
+  <div id="radarBox">
+    <div id="sensors"><i>●</i> Radar &nbsp;<i>●</i> Satelit<br><i>●</i> Infraroșu: nasul lui Rudolph</div>
+    <canvas id="radar" style="position:static;height:auto" aria-label="Radar cu orașele din jurul saniei"></canvas>
+  </div>
+  <ol id="radio" aria-live="polite"></ol>
+
+  <footer id="bar">
+    <div id="progress"><div id="progressFill"></div><div id="homeMark" title="Acasă"></div></div>
+    <div id="controls">
+      <span id="clock"></span>
+      <span id="credit">Imagini Pământ: NASA</span>
+      <span id="modeTag" hidden></span>
+      <button id="btnLive" title="Ora reală (L)">🕒 Live</button>
+      <button id="btnSim" title="Simulare rapidă (S)">▶ Simulare</button>
+      <button id="btnFollow" title="Urmărește sania (U)">🎯 Urmărire</button>
+      <button id="btnZoomOut" title="Micșorează (-)">－</button>
+      <button id="btnZoomIn" title="Mărește (+)">＋</button>
+      <button id="btnSnow" title="Zăpadă (Z)">❄</button>
+      <button id="btnFull" title="Ecran complet (F)">⛶</button>
+    </div>
+  </footer>
+
+  <div id="loading">Se încarcă globul…</div>
+
+  <script src="lib/d3.min.js"></script>
+  <script src="lib/topojson-client.min.js"></script>
+  <script src="route.js"></script>
+  <script src="hq.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
