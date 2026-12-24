@@ -23,13 +23,15 @@
 
   // ---------- Ceasul (live sau simulare) ----------
   const SPEEDS = [120, 600, 2400];
-  const clock = { mode: "live", t0: 0, real0: 0, speed: 1 };
+  const clock = { mode: "live", t0: 0, real0: 0, speed: 1, hold: 0, k: null };
+  const PAUSE = 7000; // cât stă Moșul la fiecare oprire în simulare (ms reale)
   if (params.get("t")) setSim(Date.parse(params.get("t")), +params.get("viteza") || 1);
-  // în noaptea zborului pagina pornește accelerat, ca sania să se vadă în mișcare (?live=1 sau butonul Live pentru ora reală)
-  else if (params.get("live") !== "1" && Date.now() > S.depart && Date.now() < S.back) { setSim(Date.now(), SPEEDS[0]); clock.auto = true; }
-  function setSim(t, speed) { clock.mode = "sim"; clock.t0 = t; clock.real0 = performance.now(); clock.speed = speed; updateModeUI(); }
-  function setLive() { clock.auto = false; clock.mode = "live"; updateModeUI(); }
-  function now() { return clock.mode === "sim" ? clock.t0 + (performance.now() - clock.real0) * clock.speed : Date.now(); }
+  function setSim(t, speed) { clock.mode = "sim"; clock.hold = 0; clock.k = null; clock.t0 = t; clock.real0 = performance.now(); clock.speed = speed; updateModeUI(); }
+  function setLive() { clock.hold = 0; clock.k = null; clock.mode = "live"; updateModeUI(); }
+  function now() {
+    if (clock.mode !== "sim") return Date.now();
+    return clock.hold ? clock.t0 : clock.t0 + (performance.now() - clock.real0) * clock.speed;
+  }
   function cycleSim() {
     // în noaptea zborului, simularea pornește de unde e Moșul acum
     if (clock.mode !== "sim") { const n = Date.now(); return n > S.depart && n < S.back ? setSim(n, SPEEDS[0]) : setSim(S.depart - 3 * 60e3, SPEEDS[1]); }
@@ -55,7 +57,7 @@
     if (t < P[0].t) return { phase: "pre", lon: 0, lat: 90, k: 0, km: 0, speed: 0, next: P[1] };
     if (t >= P[P.length - 1].t) return { phase: "done", lon: 0, lat: 90, k: P.length - 1, km: S.totalKm, speed: 0 };
     const k = findLeg(t), a = P[k], b = P[k + 1], gap = b.t - a.t;
-    const dwell = a.pole ? 0 : Math.min(gap * 0.35, 90e3);
+    const dwell = a.pole ? 0 : Math.min(gap * 0.35, 10e3);
     const legKm = b.cumKm - a.cumKm;
     if (t - a.t < dwell) return { phase: "visit", lon: a.lon, lat: a.lat, k, at: a, next: b, km: a.cumKm, speed: 0, f: 0 };
     const f = (t - a.t - dwell) / (gap - dwell);
@@ -63,6 +65,22 @@
     const [lon, lat] = ip(f);
     const ahead = ip(Math.min(1, f + 0.03));
     return { phase: "fly", lon, lat, k, from: a, next: b, km: a.cumKm + legKm * f, speed: legKm / ((gap - dwell) / 36e5), f, ahead, ip };
+  }
+
+  // În simulare ceasul se oprește la fiecare oraș, fără să sară vreunul.
+  function pauseAtStops(t, st) {
+    if (clock.hold) {
+      if (performance.now() < clock.hold) return [t, st];
+      // pauza s-a terminat: pleacă direct spre următorul oraș
+      const a = P[clock.k], gap = P[clock.k + 1].t - a.t;
+      clock.hold = 0; clock.t0 = a.t + Math.min(gap * 0.35, 10e3); clock.real0 = performance.now();
+    } else if (clock.k !== null && st.k > clock.k && !P[clock.k + 1].pole) {
+      clock.k += 1; clock.t0 = P[clock.k].t; clock.hold = performance.now() + PAUSE;
+    } else {
+      clock.k = st.phase === "pre" ? 0 : st.k;
+      return [t, st];
+    }
+    return [clock.t0, stateAt(clock.t0)];
   }
 
   // ---------- Soarele (pentru zi/noapte pe glob) ----------
@@ -227,7 +245,7 @@
       setText("city", st.next.name); setText("country", st.next.country);
       setText("status", leaving ? "🛷 Prima oprire este aproape!" : `🛷 tocmai a fost în ${st.from.name}, ${st.from.country}`);
       setText("next", st.next.pole ? "Polul Nord" : `${st.next.name}, ${st.next.country}`);
-      setText("nextEta", `ajunge peste ${dur(st.next.t - t)}`);
+      setText("nextEta", clock.mode === "sim" ? `programat la ${tf.format(st.next.t)}` : `ajunge acolo peste ${dur(st.next.t - t)}`);
     }
     // cadouri
     let gp = 0;
@@ -237,8 +255,10 @@
     setText("speed", `${fmt.format(Math.round(st.speed))} km/h`);
     // acasă
     const hEl = $("home");
-    const homeHtml = t < home.t
-      ? `<span class="small">🏠 Ajunge la ${home.name} peste</span><b>${dur(home.t - t)}</b><span class="small">la ora ${tf.format(home.t)} (${home.country})</span>`
+    // numărătoarea de acasă merge mereu după ora reală, și în simulare (doar ?t= o mută, pentru teste)
+    const homeT = params.get("t") ? t : Date.now();
+    const homeHtml = homeT < home.t
+      ? `<span class="small">🏠 Ajunge la ${home.name} peste (timp real)</span><b>${dur(home.t - homeT)}</b><span class="small">la ora ${tf.format(home.t)} (${home.country})</span>`
       : `<span class="small">🏠 ${home.name}</span><b>A trecut pe la noi la ${tf.format(home.t)}! 🎁</span>`;
     if (hEl._h !== homeHtml) { hEl.innerHTML = homeHtml; hEl._h = homeHtml; }
     // ultimele opriri
@@ -300,9 +320,9 @@
   let lastFrame = performance.now(), facingRight = false, sleighPos = null;
   function frame(nowPerf) {
     const dt = Math.min(0.1, (nowPerf - lastFrame) / 1000); lastFrame = nowPerf;
-    if (clock.auto && now() >= S.back) { clock.t0 = Date.now(); clock.real0 = performance.now(); } // reia de la ora reală
-    const t = now();
-    const st = stateAt(t);
+    let t = now();
+    let st = stateAt(t);
+    if (clock.mode === "sim") [t, st] = pauseAtStops(t, st);
 
     // rotația globului urmărește sania
     // în urmărire, camera încadrează tot zborul, iar sania îl străbate
@@ -344,6 +364,12 @@
       ctx.strokeStyle = "rgba(255,215,100,0.25)"; ctx.lineWidth = 9; ctx.beginPath(); pth({ type: "LineString", coordinates: coords }); ctx.stroke();
       ctx.strokeStyle = "rgba(255,240,180,0.95)"; ctx.lineWidth = 2.5; ctx.setLineDash([2, 7]); ctx.beginPath(); pth({ type: "LineString", coordinates: coords }); ctx.stroke();
       ctx.restore();
+    }
+
+    // drumul rămas până la următorul oraș
+    if (st.phase === "fly" || st.phase === "visit") {
+      ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.5; ctx.setLineDash([3, 6]);
+      ctx.beginPath(); d3.geoPath(projection, ctx)({ type: "LineString", coordinates: [[st.lon, st.lat], [st.next.lon, st.next.lat]] }); ctx.stroke(); ctx.restore();
     }
 
     // orașele
